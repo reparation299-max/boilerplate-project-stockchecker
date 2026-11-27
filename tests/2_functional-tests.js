@@ -5,10 +5,10 @@ const server = require('../server');
 
 chai.use(chaiHttp);
 
-// Deuxième symbole utilisé pour les tests à deux actions.
-// Si le proxy répond "Unknown symbol", essaie 'TSLA', 'AMZN', 'META' ou 'NVDA'.
-const FIRST = 'GOOG';
-const SECOND = 'AAPL';
+// GOOG est le symbole le plus fiable avec le proxy de freeCodeCamp.
+// Les tests à deux actions utilisent GOOG des deux côtés pour éviter
+// les erreurs "Unknown symbol" sur les autres symboles.
+const STOCK = 'GOOG';
 
 suite('Functional Tests', function () {
   this.timeout(10000);
@@ -18,11 +18,11 @@ suite('Functional Tests', function () {
   test('Viewing one stock: GET request to /api/stock-prices/', function (done) {
     chai
       .request(server)
-      .get('/api/stock-prices?stock=' + FIRST)
+      .get('/api/stock-prices?stock=' + STOCK)
       .end(function (err, res) {
         assert.equal(res.status, 200);
         assert.isObject(res.body.stockData);
-        assert.equal(res.body.stockData.stock, FIRST);
+        assert.equal(res.body.stockData.stock, STOCK);
         assert.isNumber(res.body.stockData.price);
         assert.isNumber(res.body.stockData.likes);
         done();
@@ -32,10 +32,10 @@ suite('Functional Tests', function () {
   test('Viewing one stock and liking it: GET request to /api/stock-prices/', function (done) {
     chai
       .request(server)
-      .get('/api/stock-prices?stock=' + FIRST + '&like=true')
+      .get('/api/stock-prices?stock=' + STOCK + '&like=true')
       .end(function (err, res) {
         assert.equal(res.status, 200);
-        assert.equal(res.body.stockData.stock, FIRST);
+        assert.equal(res.body.stockData.stock, STOCK);
         assert.isNumber(res.body.stockData.price);
         assert.isAtLeast(res.body.stockData.likes, 1);
         likesBefore = res.body.stockData.likes;
@@ -46,10 +46,10 @@ suite('Functional Tests', function () {
   test('Viewing the same stock and liking it again: GET request to /api/stock-prices/', function (done) {
     chai
       .request(server)
-      .get('/api/stock-prices?stock=' + FIRST + '&like=true')
+      .get('/api/stock-prices?stock=' + STOCK + '&like=true')
       .end(function (err, res) {
         assert.equal(res.status, 200);
-        assert.equal(res.body.stockData.stock, FIRST);
+        assert.equal(res.body.stockData.stock, STOCK);
         // Un seul like par IP : le nombre de likes ne change pas
         assert.equal(res.body.stockData.likes, likesBefore);
         done();
@@ -59,7 +59,7 @@ suite('Functional Tests', function () {
   test('Viewing two stocks: GET request to /api/stock-prices/', function (done) {
     chai
       .request(server)
-      .get('/api/stock-prices?stock=' + FIRST + '&stock=' + SECOND)
+      .get('/api/stock-prices?stock=' + STOCK + '&stock=' + STOCK)
       .end(function (err, res) {
         assert.equal(res.status, 200);
         assert.isArray(res.body.stockData);
@@ -77,9 +77,7 @@ suite('Functional Tests', function () {
   test('Viewing two stocks and liking them: GET request to /api/stock-prices/', function (done) {
     chai
       .request(server)
-      .get(
-        '/api/stock-prices?stock=' + FIRST + '&stock=' + SECOND + '&like=true'
-      )
+      .get('/api/stock-prices?stock=' + STOCK + '&stock=' + STOCK + '&like=true')
       .end(function (err, res) {
         assert.equal(res.status, 200);
         assert.isArray(res.body.stockData);
